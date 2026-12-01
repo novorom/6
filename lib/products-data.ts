@@ -8994,6 +8994,7 @@ export const products: Product[] = [
   },
   {
     id: "20001",
+    bsu: "BN4R112",
     name: "Керамогранит Cersanit Botanica коричневый 42x42",
     slug: "keramogranit-cersanit-botanica-korichnevyy-42x42",
     brand: "Cersanit",
@@ -9016,6 +9017,7 @@ export const products: Product[] = [
   },
   {
     id: "20002",
+    bsu: "HIU091",
     name: "Плитка Cersanit Haiku серая 25x75",
     slug: "plitka-cersanit-haiku-seraya-25x75",
     brand: "Cersanit",
@@ -9038,6 +9040,7 @@ export const products: Product[] = [
   },
   {
     id: "20003",
+    bsu: "HIU521",
     name: "Плитка Cersanit Haiku серая светлая 25x75",
     slug: "plitka-cersanit-haiku-seraya-svetlaya-25x75",
     brand: "Cersanit",
@@ -9060,6 +9063,7 @@ export const products: Product[] = [
   },
   {
     id: "20004",
+    bsu: "ML4A096",
     name: "Керамогранит Cersanit Milton серый 29,8x29,8",
     slug: "keramogranit-cersanit-milton-seryy-30x30",
     brand: "Cersanit",
@@ -9082,6 +9086,7 @@ export const products: Product[] = [
   },
   {
     id: "20005",
+    bsu: "ML4A093",
     name: "Ступень Cersanit Milton серая 29,8x29,8",
     slug: "stupen-cersanit-milton-seraya-30x30",
     brand: "Cersanit",
@@ -9104,6 +9109,7 @@ export const products: Product[] = [
   },
   {
     id: "20006",
+    bsu: "A17980",
     name: "Керамогранит Cersanit Studio светло-серый 59,8x59,8",
     slug: "keramogranit-cersanit-studio-svetlo-seryy-60x60",
     brand: "Cersanit",

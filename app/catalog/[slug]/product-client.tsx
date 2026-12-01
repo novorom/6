@@ -144,7 +144,7 @@ export function ProductPageClient({ slug, initialProduct }: { slug: string; init
   ]
 
   const specifications = [
-    { label: "Артикул", value: product.sku },
+    { label: "Артикул", value: product.sku || product.bsu },
     { label: "Бренд", value: product.brand },
     { label: "Коллекция", value: product.collection },
     { label: "Тип", value: product.product_type },

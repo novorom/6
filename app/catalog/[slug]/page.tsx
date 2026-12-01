@@ -53,7 +53,7 @@ export async function generateMetadata({
     `${product.format ? ` Формат ${product.format} см.` : ""}` +
     `${appText}` +
     ((product.stock_yanino ?? 0) > 0 ? ` Остаток на складе: ${product.stock_yanino}.` : "") +
-    (product.sku ? ` Артикул: ${product.sku}.` : "") +
+    (product.sku || product.bsu ? ` Артикул: ${product.sku || product.bsu}.` : "") +
     " Уточните актуальное наличие и условия доставки у менеджера."
 
   return {
@@ -232,7 +232,7 @@ export default async function ProductPage({
               {product.color ? ` Цвет: ${product.color}.` : ""}
               {(product.stock_yanino ?? 0) > 0 ? ` Остаток на складе Янино-1: ${product.stock_yanino}.` : " Актуальное наличие уточняйте у менеджера."}
               {product.price_retail > 0 ? ` Цена: ${product.price_retail} ${priceUnit}.` : ""}
-              {product.sku ? ` Артикул: ${product.sku}.` : ""}
+              {product.sku || product.bsu ? ` Артикул: ${product.sku || product.bsu}.` : ""}
               {" "}Условия доставки и самовывоза согласуйте с менеджером.
             </p>
           </div>
