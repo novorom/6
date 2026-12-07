@@ -72,6 +72,7 @@ const articles = [
   { href: "/blog/teplovoj-rasshireniya-plitki-shhvy", title: "Зачем нужны швы при укладке плитки: деформационные и затирочные", desc: "Читайте на нашем сайте.", date: "2026-11-16", time: "5 мин" },
   { href: "/blog/plitka-v-gostinoj-na-pol", title: "Плитка в гостиной на пол: как не пожалеть о выборе", desc: "Читайте на нашем сайте.", date: "2026-11-23", time: "5 мин" },
   { href: "/blog/gde-kupit-plitku-optom-v-spb", title: "Где купить плитку оптом в Санкт-Петербурге: советы и цены", desc: "Читайте на нашем сайте.", date: "2026-11-30", time: "5 мин" },
+  { href: "/blog/plitka-mozaika-dlya-kuhonnogo-fartuka", title: "Мозаика для кухонного фартука: красиво, практично и оригинально", desc: "Читайте на нашем сайте.", date: "2026-12-07", time: "5 мин" },
 ]
 
 export default function BlogIndex() {
