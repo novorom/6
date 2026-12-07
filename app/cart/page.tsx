@@ -14,33 +14,26 @@ export default function CartPage() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
 
   const handleCheckout = async (orderData: OrderData) => {
-    try {
-      const response = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items,
-          total,
-          ...orderData,
-        }),
-      })
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items,
+        total,
+        ...orderData,
+      }),
+    })
 
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to submit order')
-      }
+    if (!response.ok) throw new Error('Order request failed')
 
-      // Clear cart and show success message
-      clearCart()
-      setIsCheckoutOpen(false)
-      
-      // Show success message
-      alert('Спасибо! Ваш заказ принят. Мы свяжемся с вами в ближайшее время.')
-      router.push('/catalog')
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Ошибка при отправке заказа. Пожалуйста, попробуйте позже.'
-      alert(errorMessage)
-    }
+    // Clear cart and show success message
+    clearCart()
+    setIsCheckoutOpen(false)
+
+    // Show success message
+    alert('Спасибо! Ваш заказ принят. Мы свяжемся с вами в ближайшее время.')
+    router.push('/catalog')
+
   }
 
   if (items.length === 0) {
