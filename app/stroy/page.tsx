@@ -2,55 +2,50 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Metadata } from "next"
 import Script from "next/script"
+import sourceItems from "./iltima-snapshot.json"
 
 const SITE_URL = "https://cersanit-spb.ru"
-const pageTitle = "Плитка и керамогранит для строителей в СПб"
-const description = "Подбор плитки и керамогранита для строительных бригад и подрядчиков. Каталог поставщика «Илтима», цена и наличие по запросу, оплата по счёту."
-const image = `${SITE_URL}/stroy/img/photos/001.webp`
+const title = "Плитка и керамогранит для строителей в СПб"
+const description = "Каталог плитки и керамогранита для подрядчиков. Уточните цену и наличие, запросите расчёт для объекта."
 const source = readFileSync(join(process.cwd(), "data/tf-keramika-landing-v4.html"), "utf8")
 const body = source.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? ""
-const landingMarkup = body.replace(/<script>[\s\S]*?<\/script>/i, "")
+
+const htmlEntities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }
+
+function escapeHtml(text: string) {
+  return text.replace(/[&<>"']/g, (char) => htmlEntities[char] ?? char)
+}
+
+const countText = (n: number) => `Найдено: ${n} ${n % 10 === 1 && n % 100 !== 11 ? "позиция" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "позиции" : "позиций"}`
+const firstRows = sourceItems.slice(0, 40).map(({ img, n, s, b, g, a }, index) => {
+  const visual = img
+    ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+    : '<span>Фото по запросу</span>'
+  return `<button class="row" data-i="${index}"><div class="sw">${visual}</div><div><div class="nm">${escapeHtml(n)}</div><div class="sub">${escapeHtml([s, b, g].filter(Boolean).join(", "))}</div>${a ? `<div class="sub">Артикул: ${escapeHtml(a)}</div>` : ""}</div><div class="price ask">Уточнить цену и наличие</div></button>`
+}).join("")
+const fallbackRows = sourceItems.map(({ url, n, s, b, a }) =>
+  `<tr><td><a href="${escapeHtml(url)}">${escapeHtml(n)}</a></td><td>${escapeHtml(s)}</td><td>${escapeHtml(b)}</td><td>${escapeHtml(a || "—")}</td><td>По запросу</td></tr>`
+).join("")
+const landingMarkup = body
+  .replace("<!--STROY_FIRST_ROWS-->", () => firstRows)
+  .replace("<!--STROY_COUNT-->", () => countText(sourceItems.length))
+  .replace("<!--STROY_FALLBACK_ROWS-->", () => fallbackRows)
 
 export const metadata: Metadata = {
-  title: pageTitle,
+  title,
   description,
   alternates: { canonical: `${SITE_URL}/stroy` },
   robots: { index: true, follow: true },
-  openGraph: {
-    title: pageTitle,
-    description,
-    url: `${SITE_URL}/stroy`,
-    siteName: "Дом Плитки Cersanit СПб",
-    locale: "ru_RU",
-    type: "website",
-    images: [{ url: image, alt: "Плитка в разделе «Строителям»" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: pageTitle,
-    description,
-    images: [image],
-  },
-}
-
-const pageJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${SITE_URL}/stroy#webpage`,
-  name: pageTitle,
-  url: `${SITE_URL}/stroy`,
-  image,
-  description,
+  openGraph: { title, description, url: `${SITE_URL}/stroy`, siteName: "Дом Плитки Cersanit СПб", locale: "ru_RU", type: "website" },
+  twitter: { card: "summary", title, description },
 }
 
 export default function StroyPage() {
   return (
     <>
       <link rel="stylesheet" href="/stroy/landing.css" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd).replace(/</g, "\\u003c") }}
-      />
+      <script id="stroy-source-items" type="application/json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(sourceItems).replace(/</g, "\\u003c") }} />
       <div id="tf-stroy-landing" dangerouslySetInnerHTML={{ __html: landingMarkup }} />
       <Script src="/stroy/landing.js" strategy="afterInteractive" />
     </>
