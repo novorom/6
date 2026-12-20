@@ -17,6 +17,8 @@ const nextConfig = {
     return [
       // Исторический адрес каталога: один точный редирект.
       { source: "/katalog", destination: "/catalog", permanent: true },
+      // Исторический URL плитки Calacatta KTL051 (не рельефная KTL052).
+      { source: "/catalog/plitka-calacatta-belyy-30x60", destination: "/catalog/plitka-calacatta-belyy-30x60-17301", permanent: true },
       // www → без www
       {
         source: "/:path*",

@@ -258,7 +258,7 @@ export const seoPages: Record<string, SeoPageData> = {
     catalogLink: "/catalog",
     catalogLinkLabel: "Смотреть плитку для ванной",
     featuredProducts: [
-      { slug: "plitka-calacatta-belyy-30x60", name: "Плитка Calacatta белый 30x60", price: 780 },
+      { slug: "plitka-calacatta-belyy-30x60-17301", name: "Плитка Calacatta белый 30x60", price: 780 },
       { slug: "plitka-calacatta-belyy-30x60-glyantsevaya", name: "Плитка Calacatta белый рельеф 30x60", price: 795 },
       { slug: "keramogranit-northwood-bezhevyy-18x60", name: "Керамогранит Northwood бежевый 18x60", price: 1098 },
       { slug: "plitka-deco-chernyy-30x60", name: "Плитка Deco черный рельеф 30x60", price: 750 },
