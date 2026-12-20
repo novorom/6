@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { cersanitCollectionSlug, collectionNamesBySlug } from "@/lib/cersanit-collection-index"
-import { cersanitHasPrice, cersanitInStock, cersanitPriceUnit } from "@/lib/cersanit-product-offer"
+import { cersanitHasPrice, cersanitInWarehouse, cersanitPriceUnit } from "@/lib/cersanit-product-offer"
 import { notFound } from "next/navigation"
 import { ChevronRight } from "lucide-react"
 import { products } from "@/lib/products-data"
@@ -116,7 +116,7 @@ export default async function ProductPage({
       "@type": "Offer",
       price: product.price_retail,
       priceCurrency: "RUB",
-      availability: cersanitInStock(product)
+      availability: cersanitInWarehouse(product)
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",

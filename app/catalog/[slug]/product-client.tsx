@@ -20,7 +20,7 @@ import { InteriorPhotos } from "@/components/interior-photos"
 import { ProductCard } from "@/components/product-card"
 import { useCart } from "@/lib/cart-context"
 import { useProducts } from "@/lib/products-context"
-import { cersanitHasPrice, cersanitInStock, cersanitPriceUnit } from "@/lib/cersanit-product-offer"
+import { cersanitHasPrice, cersanitInWarehouse, cersanitPriceUnit } from "@/lib/cersanit-product-offer"
 import type { Product } from "@/lib/products-data"
 import { QuickBuyModal } from "@/components/quick-buy-modal"
 
@@ -134,7 +134,9 @@ export function ProductPageClient({ slug, initialProduct }: { slug: string; init
     router.push("/cart")
   }
 
-  const inStock = cersanitInStock(product)
+  const inStock = cersanitInWarehouse(product)
+  const factoryStock = (product.stock_factory ?? 0) > 0
+  const stockLabel = inStock ? "В наличии" : factoryStock ? "Под заказ" : "Уточнить наличие"
   const hasDiscount = product.price_official && product.price_official > product.price_retail
   const priceUnit = cersanitPriceUnit(product)
 
@@ -263,10 +265,10 @@ export function ProductPageClient({ slug, initialProduct }: { slug: string; init
               <div className="flex items-center gap-2">
                 <div className={`h-2 w-2 rounded-full ${inStock ? "bg-green-500" : "bg-destructive"}`} />
                 <span className="text-sm font-medium text-foreground">
-                  {inStock ? "В наличии" : "Под заказ"}
+                  {stockLabel}
                 </span>
               </div>
-              {inStock && (
+              {(inStock || factoryStock) && (
                 <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
                   {(product.stock_yanino ?? 0) > 0 && (
                     <div className="flex items-center gap-2">
@@ -468,7 +470,7 @@ export function ProductPageClient({ slug, initialProduct }: { slug: string; init
                     {`${product.name} из коллекции ${product.collection} доступна к заказу в нашем магазине в Санкт-Петербурге. `}
                     {inStock
                       ? `В наличии на складе Янино${(product.stock_yanino ?? 0) > 0 ? ` — ${product.stock_yanino} м²` : ""}. Самовывоз бесплатно, доставка по СПб и ЛО от 1 рабочего дня. `
-                      : "Доступно под заказ с завода Cersanit. "}
+                      : factoryStock ? "Под заказ с завода. Сроки уточняйте у менеджера. " : "Наличие уточняйте у менеджера. "}
                     {"Бесплатный расчёт необходимого количества плитки. Оплата наличным и безналичным расчётом. Для юридических лиц — работа по счёту с НДС."}
                   </p>
                 </div>

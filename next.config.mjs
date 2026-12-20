@@ -15,6 +15,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Исторический адрес каталога: один точный редирект.
+      { source: "/katalog", destination: "/catalog", permanent: true },
       // www → без www
       {
         source: "/:path*",

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { cersanitHasPrice, cersanitInWarehouse } from "@/lib/cersanit-product-offer"
 import { products } from "@/lib/products-data"
 
 const SITE_URL = "https://cersanit-spb.ru"
@@ -10,14 +11,12 @@ export const revalidate = 86400
 
 export async function GET() {
   const activeProducts = products.filter(
-    (p) => p.slug && p.price_retail && p.price_retail > 0 && p.main_image
+    (p) => p.slug && cersanitHasPrice(p) && p.main_image
   )
 
   const offers = activeProducts
     .map((p) => {
-      const inStock =
-        (p.stock_yanino && p.stock_yanino > 0) ||
-        (p.stock_factory && p.stock_factory > 0)
+      const inStock = cersanitInWarehouse(p)
 
       const description = [
         p.description || "",
@@ -26,7 +25,7 @@ export async function GET() {
         p.surface ? `Поверхность: ${p.surface}.` : "",
         p.color ? `Цвет: ${p.color}.` : "",
         p.material_type ? `Материал: ${p.material_type}.` : "",
-        "Доставка по Санкт-Петербургу и Ленинградской области от 1 дня.",
+        "Условия доставки согласуются для конкретного заказа.",
       ]
         .filter(Boolean)
         .join(" ")
@@ -68,7 +67,7 @@ export async function GET() {
       <vendor>${escapeXml(p.brand || "Cersanit")}</vendor>
       ${p.sku ? `<vendorCode>${escapeXml(p.sku)}</vendorCode>` : ""}
       <description>${escapeXml(description)}</description>
-      <sales_notes>Доставка от 1 дня. Склад в Янино (СПб).</sales_notes>
+      <sales_notes>Склад в Янино (СПб). Стоимость и сроки доставки по согласованию.</sales_notes>
       <pickup>true</pickup>
       <delivery>true</delivery>
 ${picturesTags}
@@ -96,9 +95,6 @@ ${paramTags}
       <category id="4">Плитка для стен</category>
       <category id="5">Плитка для пола</category>
     </categories>
-    <delivery-options>
-      <option cost="0" days="1-3" order-before="18"/>
-    </delivery-options>
     <offers>
 ${offers}
     </offers>

@@ -1,7 +1,8 @@
 import type { Product } from "./products-data"
 
-export function cersanitInStock(product: Product): boolean {
-  return (product.stock_yanino ?? 0) > 0 || (product.stock_factory ?? 0) > 0
+export function cersanitInWarehouse(product: Product): boolean {
+  // Остаток завода не гарантирует отгрузку из магазина или известную дату.
+  return (product.stock_yanino ?? 0) > 0
 }
 
 export function cersanitHasPrice(product: Product): boolean {

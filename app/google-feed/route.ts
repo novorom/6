@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { cersanitHasPrice, cersanitInStock } from "@/lib/cersanit-product-offer"
+import { cersanitHasPrice, cersanitInWarehouse } from "@/lib/cersanit-product-offer"
 import { products } from "@/lib/products-data"
 
 const SITE_URL = "https://cersanit-spb.ru"
@@ -15,7 +15,7 @@ export async function GET() {
 
   const items = activeProducts
     .map((p) => {
-      const availability = cersanitInStock(p) ? "in_stock" : "out_of_stock"
+      const availability = cersanitInWarehouse(p) ? "in_stock" : "out_of_stock"
 
       const condition = "new"
 
@@ -26,7 +26,7 @@ export async function GET() {
         p.color ? `Цвет: ${p.color}.` : "",
         p.material_type ? `Материал: ${p.material_type}.` : "",
         p.frost_resistant ? "Морозостойкая." : "",
-        "Доставка по Санкт-Петербургу и Ленинградской области от 1 дня.",
+        "Условия доставки согласуются для конкретного заказа.",
       ]
         .filter(Boolean)
         .join(" ")
@@ -61,11 +61,6 @@ ${additionalImages ? additionalImages + "\n" : ""}      <g:price>${p.price_retai
       ${p.sku ? `<g:mpn>${escapeXml(p.sku)}</g:mpn>` : p.bsu ? `<g:mpn>${escapeXml(p.bsu)}</g:mpn>` : ""}
       <g:google_product_category>${googleCategory}</g:google_product_category>
       <g:product_type>${escapeXml(p.product_type || "Керамогранит")} &gt; ${escapeXml(p.collection || "")}</g:product_type>
-      <g:shipping>
-        <g:country>RU</g:country>
-        <g:service>Доставка по СПб и ЛО</g:service>
-        <g:price>0 RUB</g:price>
-      </g:shipping>
       <g:identifier_exists>${p.sku || p.bsu ? "yes" : "no"}</g:identifier_exists>
       ${p.material_type ? `<g:material>${escapeXml(p.material_type)}</g:material>` : ""}
       ${p.color ? `<g:color>${escapeXml(p.color)}</g:color>` : ""}

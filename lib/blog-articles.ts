@@ -54,4 +54,3 @@ export const articles = [
   { href: "/blog/gde-kupit-plitku-optom-v-spb", title: "Где купить плитку оптом в Санкт-Петербурге: советы и цены", desc: "Читайте на нашем сайте.", date: "2026-11-30", time: "5 мин" },
   { href: "/blog/plitka-mozaika-dlya-kuhonnogo-fartuka", title: "Мозаика для кухонного фартука: красиво, практично и оригинально", desc: "Читайте на нашем сайте.", date: "2026-12-07", time: "5 мин" },
 ]
-
