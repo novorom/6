@@ -28,9 +28,6 @@ export const metadata: Metadata = {
     "плитка для ванной СПб",
   ],
   robots: { index: true, follow: true },
-  alternates: {
-    canonical: SITE_URL,
-  },
   openGraph: {
     title: "Дом Плитки Cersanit СПб — официальный дилер, склад в Янино",
     description:
@@ -76,7 +73,7 @@ const localBusinessJsonLd = {
   name: "Дом Плитки CERSANIT",
   alternateName: "Cersanit-SPb",
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
+  logo: `${SITE_URL}/images/logo-cersanit.png`,
   image: `${SITE_URL}/og-image.jpg`,
   description:
     "Официальный дилер керамической плитки и керамогранита Cersanit в Санкт-Петербурге. Склад в Янино-1. Доставка по СПб и ЛО от 1 дня.",
@@ -93,32 +90,16 @@ const localBusinessJsonLd = {
     postalCode: "188661",
     addressCountry: "RU",
   },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 59.9311,
-    longitude: 30.3609,
-  },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: "10:00",
-      closes: "18:00",
-    },
-  ],
   contactPoint: {
     "@type": "ContactPoint",
     telephone: "+7-905-205-09-00",
     contactType: "sales",
     areaServed: ["Санкт-Петербург", "Ленинградская область"],
     availableLanguage: "Russian",
-    contactOption: "TollFree",
   },
   sameAs: [
     "https://yandex.ru/maps/-/CDn892w",
-    "https://2gis.ru/spb",
     "https://zoon.ru/spb/building/internet-magazin_cersanit-spb/",
-    "https://cersanit.ru/dealers/",
   ],
   hasMap: "https://yandex.ru/maps/-/CDn892w",
   areaServed: {

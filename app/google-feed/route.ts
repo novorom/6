@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { cersanitHasPrice, cersanitInStock } from "@/lib/cersanit-product-offer"
 import { products } from "@/lib/products-data"
 
 const SITE_URL = "https://cersanit-spb.ru"
@@ -9,16 +10,12 @@ export const revalidate = 86400
 
 export async function GET() {
   const activeProducts = products.filter(
-    (p) => p.slug && p.price_retail && p.price_retail > 0 && p.main_image
+    (p) => p.slug && cersanitHasPrice(p) && p.main_image
   )
 
   const items = activeProducts
     .map((p) => {
-      const inStock =
-        (p.stock_yanino && p.stock_yanino > 0) ||
-        (p.stock_factory && p.stock_factory > 0)
-
-      const availability = inStock ? "in_stock" : "out_of_stock"
+      const availability = cersanitInStock(p) ? "in_stock" : "out_of_stock"
 
       const condition = "new"
 
@@ -69,7 +66,7 @@ ${additionalImages ? additionalImages + "\n" : ""}      <g:price>${p.price_retai
         <g:service>Доставка по СПб и ЛО</g:service>
         <g:price>0 RUB</g:price>
       </g:shipping>
-      <g:identifier_exists>yes</g:identifier_exists>
+      <g:identifier_exists>${p.sku || p.bsu ? "yes" : "no"}</g:identifier_exists>
       ${p.material_type ? `<g:material>${escapeXml(p.material_type)}</g:material>` : ""}
       ${p.color ? `<g:color>${escapeXml(p.color)}</g:color>` : ""}
       ${p.format ? `<g:size>${escapeXml(p.format)}</g:size>` : ""}

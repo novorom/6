@@ -20,6 +20,7 @@ import { InteriorPhotos } from "@/components/interior-photos"
 import { ProductCard } from "@/components/product-card"
 import { useCart } from "@/lib/cart-context"
 import { useProducts } from "@/lib/products-context"
+import { cersanitHasPrice, cersanitInStock, cersanitPriceUnit } from "@/lib/cersanit-product-offer"
 import type { Product } from "@/lib/products-data"
 import { QuickBuyModal } from "@/components/quick-buy-modal"
 
@@ -133,9 +134,9 @@ export function ProductPageClient({ slug, initialProduct }: { slug: string; init
     router.push("/cart")
   }
 
-  const totalStock = (product.stock_yanino ?? 0) + (product.stock_factory ?? 0)
+  const inStock = cersanitInStock(product)
   const hasDiscount = product.price_official && product.price_official > product.price_retail
-  const priceUnit = ["Мозаика", "Ступень", "Плинтус", "Вставка", "Панно"].includes(product.product_type) ? "₽/шт" : "₽/м²"
+  const priceUnit = cersanitPriceUnit(product)
 
   const tabs: { id: TabId; label: string }[] = [
     { id: "description", label: "Описание" },
@@ -248,7 +249,7 @@ export function ProductPageClient({ slug, initialProduct }: { slug: string; init
             {/* Price */}
             <div className="flex items-baseline gap-3">
               <span className="text-3xl font-bold text-foreground">
-                {product.price_retail.toLocaleString("ru-RU")} {priceUnit}
+                {cersanitHasPrice(product) ? `${product.price_retail.toLocaleString("ru-RU")} ${priceUnit}` : "Уточнить цену"}
               </span>
               {hasDiscount && (
                 <span className="text-lg text-muted-foreground line-through">
@@ -260,12 +261,12 @@ export function ProductPageClient({ slug, initialProduct }: { slug: string; init
             {/* Stock info */}
             <div className="flex flex-col gap-2 p-4 rounded-xl bg-background border border-border">
               <div className="flex items-center gap-2">
-                <div className={`h-2 w-2 rounded-full ${totalStock > 0 ? "bg-green-500" : "bg-destructive"}`} />
+                <div className={`h-2 w-2 rounded-full ${inStock ? "bg-green-500" : "bg-destructive"}`} />
                 <span className="text-sm font-medium text-foreground">
-                  {totalStock > 0 ? "В наличии" : "Под заказ"}
+                  {inStock ? "В наличии" : "Под заказ"}
                 </span>
               </div>
-              {totalStock > 0 && (
+              {inStock && (
                 <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
                   {(product.stock_yanino ?? 0) > 0 && (
                     <div className="flex items-center gap-2">
@@ -465,7 +466,7 @@ export function ProductPageClient({ slug, initialProduct }: { slug: string; init
                   </h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {`${product.name} из коллекции ${product.collection} доступна к заказу в нашем магазине в Санкт-Петербурге. `}
-                    {totalStock > 0
+                    {inStock
                       ? `В наличии на складе Янино${(product.stock_yanino ?? 0) > 0 ? ` — ${product.stock_yanino} м²` : ""}. Самовывоз бесплатно, доставка по СПб и ЛО от 1 рабочего дня. `
                       : "Доступно под заказ с завода Cersanit. "}
                     {"Бесплатный расчёт необходимого количества плитки. Оплата наличным и безналичным расчётом. Для юридических лиц — работа по счёту с НДС."}

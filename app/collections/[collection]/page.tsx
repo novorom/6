@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ChevronRight, Phone } from "lucide-react"
 import { products } from "@/lib/products-data"
+import { notFound, permanentRedirect } from "next/navigation"
+import { collectionNamesBySlug, getCollectionProducts, isIndexableCollection } from "@/lib/cersanit-collection-index"
 import { ProductCard } from "@/components/product-card"
 import { getCollectionSeo } from "@/lib/collection-seo"
 
@@ -28,22 +30,13 @@ interface CollectionPageProps {
 }
 
 export async function generateStaticParams() {
-  const allCollectionNames = [
-    ...new Set(
-      products
-        .filter((p) => p.collection && p.collection.trim() && p.collection.toLowerCase() !== "other")
-        .map((p) => p.collection as string)
-    ),
-  ]
-  return allCollectionNames.map((name) => ({
-    collection: name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-zа-яё0-9-]/gi, ""),
-  }))
+  return [...collectionNamesBySlug.keys()].map((collection) => ({ collection }))
 }
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
   const { collection } = await params
-  const collectionName = findCollectionName(collection)
-  if (!collectionName) return { title: "Коллекция не найдена | Дом Плитки" }
+  const collectionName = collectionNamesBySlug.get(collection.toLowerCase())
+  if (!collectionName) notFound()
 
   const seo = getCollectionSeo(collectionName)
   const collectionProducts = getCollectionProducts(collectionName)
@@ -52,12 +45,12 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
 
   const title = seo?.title || `Плитка ${collectionName} Cersanit купить в Санкт-Петербурге | Дом Плитки`
   const description = seo?.description ||
-    `Коллекция ${collectionName} Cersanit — ${collectionProducts.length} товаров в наличии на складе Янино.${priceFrom ? ` От ${priceFrom} ₽/м².` : ""} Доставка по СПб и ЛО от 1 дня.`
+    `Коллекция ${collectionName} Cersanit — ${collectionProducts.length} товаров в каталоге.${priceFrom ? ` От ${priceFrom} ₽/м².` : ""} Доставка по СПб и ЛО от 1 дня.`
 
   const firstImage = collectionProducts[0]?.main_image || collectionProducts[0]?.collection_image
 
   // Коллекции с менее чем 3 товарами закрываем от индексации — тонкий контент
-  const isThinCollection = collectionProducts.length < 3
+  const isThinCollection = !isIndexableCollection(collectionProducts)
 
   return {
     title,
@@ -76,24 +69,6 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
       images: firstImage ? [{ url: firstImage, alt: collectionName }] : [],
     },
   }
-}
-
-function findCollectionName(slug: string): string | undefined {
-  return [
-    ...new Set(
-      products
-        .filter((p) => p.collection && p.collection.trim() && p.collection.toLowerCase() !== "other")
-        .map((p) => p.collection as string)
-    ),
-  ].find(
-    (name) => name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-zа-яё0-9-]/gi, "") === slug.toLowerCase()
-  )
-}
-
-function getCollectionProducts(collectionName: string) {
-  return products.filter(
-    (p) => p.collection === collectionName && p.slug && p.name && p.price_retail > 0
-  )
 }
 
 // Релевантные статьи блога для разных типов плитки
@@ -136,20 +111,10 @@ function getBlogLinks(name: string) {
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { collection } = await params
-  const collectionName = findCollectionName(collection)
+  const collectionName = collectionNamesBySlug.get(collection.toLowerCase())
 
-  if (!collectionName) {
-    return (
-      <div className="min-h-screen bg-background py-12 px-4">
-        <div className="mx-auto max-w-7xl text-center">
-          <h1 className="text-3xl font-bold text-foreground mb-4">Коллекция не найдена</h1>
-          <Link href="/collections" className="text-primary hover:text-primary/80 transition-colors">
-            Вернуться к коллекциям
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  if (!collectionName) notFound()
+  if (collection !== collection.toLowerCase()) permanentRedirect(`/collections/${collection.toLowerCase()}`)
 
   const collectionProducts = getCollectionProducts(collectionName)
   const seo = getCollectionSeo(collectionName)
@@ -171,23 +136,14 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: `Коллекция ${collectionName} Cersanit`,
-    description: seo?.about || `Коллекция ${collectionName} от Cersanit в наличии в Санкт-Петербурге`,
+    description: seo?.about || `Коллекция ${collectionName} от Cersanit в каталоге магазина в Санкт-Петербурге`,
     url: `${SITE_URL}/collections/${collection}`,
     numberOfItems: collectionProducts.length,
-    itemListElement: collectionProducts.slice(0, 10).map((p, i) => ({
+    itemListElement: collectionProducts.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: {
-        "@type": "Product",
-        name: p.name,
-        url: `${SITE_URL}/catalog/${p.slug}`,
-        offers: {
-          "@type": "Offer",
-          price: p.price_retail,
-          priceCurrency: "RUB",
-          availability: "https://schema.org/InStock",
-        },
-      },
+      name: p.name,
+      url: `${SITE_URL}/catalog/${p.slug}`,
     })),
   }
 
@@ -199,29 +155,6 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
       { "@type": "ListItem", position: 1, name: "Главная", item: SITE_URL },
       { "@type": "ListItem", position: 2, name: "Коллекции", item: `${SITE_URL}/collections` },
       { "@type": "ListItem", position: 3, name: collectionName, item: `${SITE_URL}/collections/${collection}` },
-    ],
-  }
-
-  // FAQPage для коллекции
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: `Плитка коллекции ${collectionName} есть в наличии?`,
-        acceptedAnswer: { "@type": "Answer", text: `Да, коллекция ${collectionName} от Cersanit есть в наличии на складе в Янино. Актуальные остатки уточняйте по телефону +7 (905) 205-09-00.` },
-      },
-      {
-        "@type": "Question",
-        name: `Какой формат у плитки ${collectionName}?`,
-        acceptedAnswer: { "@type": "Answer", text: `Уточните форматы коллекции ${collectionName} у наших менеджеров по телефону +7 (905) 205-09-00 или в Telegram @flyroman.` },
-      },
-      {
-        "@type": "Question",
-        name: `Есть ли доставка плитки ${collectionName} по СПб?`,
-        acceptedAnswer: { "@type": "Answer", text: `Да, доставляем коллекцию ${collectionName} по Санкт-Петербургу и Ленинградской области от 1 рабочего дня. Самовывоз со склада Янино бесплатный.` },
-      },
     ],
   }
 
@@ -241,7 +174,6 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     <div className="bg-background min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 
       {/* Breadcrumbs */}
       <div className="border-b border-border bg-muted/50">
@@ -351,7 +283,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
                 {priceFrom && ` Цены от ${priceFrom.toLocaleString("ru-RU")} до ${priceTo?.toLocaleString("ru-RU")} ₽/м².`}
               </p>
               <p>
-                В наличии на складе в Янино-1 (15–20 мин от КАД). Самовывоз бесплатный.
+                Актуальный остаток указан в карточках товаров. Самовывоз со склада в Янино-1.
                 Доставка по СПб и ЛО 1–2 рабочих дня. Для консультации звоните: {PHONE}.
               </p>
             </div>
