@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { timingSafeEqual } from 'node:crypto'
 
 interface ContactRequest {
-  kind?: "stroy-callback"
+  kind?: "stroy-callback" | "iltima-callback"
   website?: string
   name: string
   email: string
@@ -44,7 +45,17 @@ export async function POST(request: NextRequest) {
     if (!body || typeof body !== "object") {
       return NextResponse.json({ error: "Некорректная заявка" }, { status: 400 })
     }
-    if (body.kind === "stroy-callback") {
+    if (body.kind === "stroy-callback" || body.kind === "iltima-callback") {
+      const iltima = body.kind === "iltima-callback"
+      if (iltima) {
+        const expected = process.env.ILTIMA_CALLBACK_RELAY_KEY
+        if (!expected) return NextResponse.json({ error: "Маршрут не настроен" }, { status: 503 })
+        const supplied = Buffer.from(request.headers.get("authorization") || "")
+        const authorized = Buffer.from("Bearer " + expected)
+        if (supplied.length !== authorized.length || !timingSafeEqual(supplied, authorized)) {
+          return NextResponse.json({ error: "Маршрут недоступен" }, { status: 403 })
+        }
+      }
       if (body.website) return NextResponse.json({ success: true })
       const phone = typeof body.phone === "string" ? body.phone.trim() : ""
       const description = typeof body.message === "string" ? body.message.trim() : ""
@@ -53,8 +64,10 @@ export async function POST(request: NextRequest) {
           !description || description.length > 1000) {
         return NextResponse.json({ error: "Проверьте телефон и описание" }, { status: 400 })
       }
+      const source = iltima ? "iltima.ru" : "cersanit-spb.ru"
+      const section = iltima ? "Сайт Илтима" : "Раздел: Строителям"
       await sendTelegramMessage(
-        `<b>📞 ЗАКАЗ ЗВОНКА · cersanit-spb.ru</b>\nРаздел: Строителям\nТелефон: <code>${escapeHtml(phone)}</code>\nИмя: ${escapeHtml(name || "Не указано")}\n\n${escapeHtml(description)}`
+        `<b>📞 ЗАКАЗ ЗВОНКА · ${source}</b>\n${section}\nТелефон: <code>${escapeHtml(phone)}</code>\nИмя: ${escapeHtml(name || "Не указано")}\n\n${escapeHtml(description)}`
       )
       return NextResponse.json({ success: true })
     }
