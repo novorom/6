@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Prepare message
-    const contactMessage = `📧 <b>НОВОЕ СООБЩЕНИЕ ИЗ ФОРМЫ ОБРАТНОЙ СВЯЗИ</b>
+    const contactMessage = `<b>📧 ЗАЯВКА С САЙТА · cersanit-spb.ru</b>
 
 👤 <b>Имя:</b> ${body.name}
 📧 <b>Email:</b> <code>${body.email}</code>

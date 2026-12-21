@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       body.contactMethod === 'telegram' ? '💬 Telegram' : 
       '📧 Email'
 
-    const orderMessage = `🛒 <b>НОВЫЙ ЗАКАЗ</b>
+    const orderMessage = `<b>🛒 НОВЫЙ ЗАКАЗ · cersanit-spb.ru</b>
 
 👤 <b>Имя:</b> ${body.name}
 ${contactMethodLabel}: <code>${body.contactValue}</code>
