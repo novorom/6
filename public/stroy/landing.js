@@ -103,12 +103,11 @@ $('#cbform').onsubmit=async e=>{
  const what=ctx?('Позиция: '+ctx.it.n+', '+ctx.it.s+(ctx.it.b?', '+ctx.it.b:'')+(ctx.it.g?', '+ctx.it.g:'')+(ctx.q>0?'. Нужно: '+ctx.q+' м²':'')+(ctx.it.a?'. Артикул: '+ctx.it.a:'')):'Запрос из раздела «Строителям»';
  const text='Заказ звонка: '+phone+(name?' ('+name+')':'')+'. '+what;
  const tg=CFG.tg+'?text='+encodeURIComponent(text);
- if(!CFG.web3formsKey){window.open(tg,'_blank');$('#cb').close();return}
  const btn=$('#cbsend');btn.disabled=true;st.textContent='Отправляем…';
  try{
-  const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:CFG.web3formsKey,subject:'Заказ звонка: Cersanit СПб, Строителям',from_name:'Cersanit СПб',name:name||'Не указано',phone:phone,message:what})});
+  const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({kind:'stroy-callback',name,phone,message:what,website:$('#cbbot').value})});
   const d=await r.json();
-  if(!d.success)throw 0;
+  if(!r.ok||!d.success)throw 0;
   $('#cbform').hidden=true;$('#cbok').hidden=false;$('#cbform').reset();
  }catch(_){st.innerHTML='Не удалось отправить. Напишите нам в <a href="'+tg+'" target="_blank" rel="noopener">Telegram</a>.'}
  btn.disabled=false;

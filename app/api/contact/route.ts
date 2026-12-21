@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 interface ContactRequest {
+  kind?: "stroy-callback"
+  website?: string
   name: string
   email: string
   phone: string
   message: string
 }
+
+const escapeHtml = (value: string) => value
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 async function sendTelegramMessage(message: string): Promise<void> {
   const botToken = process.env.TELEGRAM_BOT_TOKEN
@@ -36,9 +41,28 @@ export async function POST(request: NextRequest) {
     console.log('[v0] Contact API received POST request')
     
     const body: ContactRequest = await request.json()
-    console.log('[v0] Contact data:', { name: body.name, email: body.email, phone: body.phone, messageLength: body.message?.length })
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Некорректная заявка" }, { status: 400 })
+    }
+    if (body.kind === "stroy-callback") {
+      if (body.website) return NextResponse.json({ success: true })
+      const phone = typeof body.phone === "string" ? body.phone.trim() : ""
+      const description = typeof body.message === "string" ? body.message.trim() : ""
+      const name = typeof body.name === "string" ? body.name.trim().slice(0, 100) : ""
+      if (!/^[+\d(). -]{10,30}$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g, "")) ||
+          !description || description.length > 1000) {
+        return NextResponse.json({ error: "Проверьте телефон и описание" }, { status: 400 })
+      }
+      await sendTelegramMessage(
+        `<b>📞 ЗАКАЗ ЗВОНКА · cersanit-spb.ru</b>\nРаздел: Строителям\nТелефон: <code>${escapeHtml(phone)}</code>\nИмя: ${escapeHtml(name || "Не указано")}\n\n${escapeHtml(description)}`
+      )
+      return NextResponse.json({ success: true })
+    }
 
-    if (!body.name || !body.email || !body.message) {
+    if (typeof body.name !== "string" || !body.name.trim() || body.name.length > 100 ||
+        typeof body.email !== "string" || !body.email.trim() || body.email.length > 254 ||
+        typeof body.message !== "string" || !body.message.trim() || body.message.length > 2000 ||
+        (body.phone != null && (typeof body.phone !== "string" || body.phone.length > 30))) {
       console.log('[v0] Missing required fields')
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
@@ -46,12 +70,12 @@ export async function POST(request: NextRequest) {
     // Prepare message
     const contactMessage = `<b>📧 ЗАЯВКА С САЙТА · cersanit-spb.ru</b>
 
-👤 <b>Имя:</b> ${body.name}
-📧 <b>Email:</b> <code>${body.email}</code>
-${body.phone ? `📱 <b>Телефон:</b> <code>${body.phone}</code>` : ''}
+👤 <b>Имя:</b> ${escapeHtml(body.name)}
+📧 <b>Email:</b> <code>${escapeHtml(body.email)}</code>
+${body.phone ? `📱 <b>Телефон:</b> <code>${escapeHtml(body.phone)}</code>` : ''}
 
 <b>💬 СООБЩЕНИЕ:</b>
-${body.message}
+${escapeHtml(body.message)}
 
 <i>Сообщение поступило в ${new Date().toLocaleString('ru-RU')}</i>`
 
