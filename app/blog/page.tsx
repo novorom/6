@@ -74,6 +74,7 @@ const articles = [
   { href: "/blog/gde-kupit-plitku-optom-v-spb", title: "Где купить плитку оптом в Санкт-Петербурге: советы и цены", desc: "Читайте на нашем сайте.", date: "2026-11-30", time: "5 мин" },
   { href: "/blog/plitka-mozaika-dlya-kuhonnogo-fartuka", title: "Мозаика для кухонного фартука: красиво, практично и оригинально", desc: "Читайте на нашем сайте.", date: "2026-12-07", time: "5 мин" },
   { href: "/blog/polirovannyj-keramogranit-plyusy-minusy", title: "Полированный керамогранит: плюсы, минусы и где применять", desc: "Читайте на нашем сайте.", date: "2026-12-15", time: "5 мин" },
+  { href: "/blog/kak-podgotovit-osnovaniya-dlya-plitki", title: "Как подготовить основание под плитку: пол и стены", desc: "Читайте на нашем сайте.", date: "2026-12-21", time: "5 мин" },
 ]
 
 export default function BlogIndex() {
