@@ -75,6 +75,7 @@ const articles = [
   { href: "/blog/plitka-mozaika-dlya-kuhonnogo-fartuka", title: "Мозаика для кухонного фартука: красиво, практично и оригинально", desc: "Читайте на нашем сайте.", date: "2026-12-07", time: "5 мин" },
   { href: "/blog/polirovannyj-keramogranit-plyusy-minusy", title: "Полированный керамогранит: плюсы, минусы и где применять", desc: "Читайте на нашем сайте.", date: "2026-12-15", time: "5 мин" },
   { href: "/blog/kak-podgotovit-osnovaniya-dlya-plitki", title: "Как подготовить основание под плитку: пол и стены", desc: "Читайте на нашем сайте.", date: "2026-12-21", time: "5 мин" },
+  { href: "/blog/plitka-dlya-kryltsa-i-vhoda", title: "Плитка для крыльца и входной группы: надёжность в любую погоду", desc: "Читайте на нашем сайте.", date: "2026-12-28", time: "5 мин" },
 ]
 
 export default function BlogIndex() {
